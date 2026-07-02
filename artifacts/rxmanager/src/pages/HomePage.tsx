@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { useListDepartments, useListDoctors, useListCountries, useDetectLocation, useGetAppSettings, getListDoctorsQueryKey } from "@workspace/api-client-react";
+import { useListDepartments, useListDoctors, useListCountries, useDetectLocation, useGetAppSettings, useListSliders, getListDoctorsQueryKey } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { BannerSlot, AdSlot } from "@/components/PromoSlots";
+import { SliderGroup } from "@/components/HomepageSlider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -97,6 +98,18 @@ export default function HomePage() {
 
   const detectedCountryName = geoData?.detected ? geoData.countryName : null;
 
+  const { data: slidersData } = useListSliders();
+  const allSliders = Array.isArray(slidersData) ? (slidersData as {
+    id: number; title: string; imageUrl?: string | null; linkUrl?: string | null;
+    buttonText?: string | null; description?: string | null; position: string;
+    isActive: boolean; autoPlay: boolean; slideInterval: number;
+    showArrows: boolean; showDots: boolean;
+    desktopWidth?: number | null; desktopHeight?: number | null;
+    mobileWidth?: number | null; mobileHeight?: number | null;
+    tabletWidth?: number | null; tabletHeight?: number | null;
+    customWidth?: number | null; customHeight?: number | null;
+  }[]) : [];
+
   return (
     <PublicLayout>
       {/* Hero Section */}
@@ -167,8 +180,10 @@ export default function HomePage() {
         </div>
       </section>
 
+      <SliderGroup slides={allSliders} position="hero" className="mt-0" />
       <BannerSlot position="homepage_top" className="pt-8" />
       <AdSlot location="homepage_hero" className="pt-4" />
+      <SliderGroup slides={allSliders} position="full_width" className="pt-4" />
 
       {/* Online Doctors Now */}
       {onlineDoctors && onlineDoctors.doctors.length > 0 && (
@@ -226,8 +241,10 @@ export default function HomePage() {
         </div>
       </section>
 
+      <SliderGroup slides={allSliders} position="boxed" className="py-4" />
       <BannerSlot position="homepage_middle" className="pb-4" />
       <AdSlot location="homepage_middle" className="pb-4" />
+      <SliderGroup slides={allSliders} position="middle" className="pb-4" />
 
       {/* Most Senior Doctors */}
       {seniorDoctors.length > 0 && (
@@ -374,6 +391,7 @@ export default function HomePage() {
 
       <BannerSlot position="homepage_bottom" className="pb-8" />
       <AdSlot location="homepage_bottom" className="pb-8" />
+      <SliderGroup slides={allSliders} position="before_footer" className="pb-8" />
 
       {/* Doctor Registration CTA */}
       <section className="py-12 sm:py-16 bg-primary text-primary-foreground">

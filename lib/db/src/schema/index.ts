@@ -26,3 +26,4 @@ export * from "./audit-logs";
 export * from "./migrations";
 export * from "./calculators";
 export * from "./queue-display-devices";
+export * from "./sliders";

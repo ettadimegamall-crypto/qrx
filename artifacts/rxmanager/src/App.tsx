@@ -52,6 +52,7 @@ import AdminAppointmentsPage from "@/pages/admin/AdminAppointmentsPage";
 import AdminDepartmentsPage from "@/pages/admin/AdminDepartmentsPage";
 import AdminCountriesPage from "@/pages/admin/AdminCountriesPage";
 import AdminBannersPage from "@/pages/admin/AdminBannersPage";
+import AdminSlidersPage from "@/pages/admin/AdminSlidersPage";
 import AdminSettingsPage from "@/pages/admin/AdminSettingsPage";
 import AdminMedicinesPage from "@/pages/admin/AdminMedicinesPage";
 import AdminHubPage from "@/pages/admin/AdminHubPage";
@@ -150,6 +151,7 @@ function Router() {
       <Route path="/admin/specialties" component={AdminDepartmentsPage} />
       <Route path="/admin/locations" component={AdminCountriesPage} />
       <Route path="/admin/banners" component={AdminBannersPage} />
+      <Route path="/admin/sliders" component={AdminSlidersPage} />
       <Route path="/admin/advertisements" component={AdminAdvertisementsPage} />
       <Route path="/admin/prescriptions" component={AdminPrescriptionsPage} />
       <Route path="/admin/patient-timeline" component={AdminPatientTimelinePage} />

@@ -33,6 +33,7 @@ import migrationsRouter from "./migrations";
 import calculatorsRouter from "./calculators";
 import patientRouter from "./patient";
 import queueDisplayDevicesRouter from "./queue-display-devices";
+import slidersRouter from "./sliders";
 
 const router: IRouter = Router();
 
@@ -70,5 +71,6 @@ router.use(migrationsRouter);
 router.use(calculatorsRouter);
 router.use(patientRouter);
 router.use(queueDisplayDevicesRouter);
+router.use(slidersRouter);
 
 export default router;

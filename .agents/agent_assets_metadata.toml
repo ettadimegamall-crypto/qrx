@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "r8MN5LTcpjaUA6G_TSML8"
+uri = "file://qrx-project.tar.gz"
+type = "unspecified"
+title = "QRX Project — Full Source (tar.gz)"

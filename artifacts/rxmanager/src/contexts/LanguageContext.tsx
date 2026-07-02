@@ -106,7 +106,7 @@ const T = {
     pleaseWaitReturn: "Please wait — the doctor will return shortly",
     noPatientCurrently: "No patient currently", waitingQueue: "Waiting Queue",
     patientsWaitingSuffix: "patient(s) waiting", noPatientsWaiting: "No patients waiting",
-    nextUp: "Next", autoRefresh: "Auto-refreshes every 10 seconds",
+    nextUp: "Next", autoRefresh: "Auto-refreshes every 10 seconds", liveUpdates: "Live updates via WebSocket",
     // Patient portal
     myAppointments: "My Appointments", myPrescriptions: "My Prescriptions",
     myAppointmentsDesc: "View all your booked appointments",
@@ -228,7 +228,7 @@ const T = {
     pleaseWaitReturn: "অনুগ্রহ করে অপেক্ষা করুন — ডাক্তার শীঘ্রই ফিরবেন",
     noPatientCurrently: "এখন কোনো রোগী নেই", waitingQueue: "অপেক্ষমাণ কিউ",
     patientsWaitingSuffix: "জন অপেক্ষমাণ", noPatientsWaiting: "কোনো রোগী অপেক্ষমাণ নেই",
-    nextUp: "পরবর্তী", autoRefresh: "প্রতি ১০ সেকেন্ডে স্বয়ংক্রিয় রিফ্রেশ",
+    nextUp: "পরবর্তী", autoRefresh: "প্রতি ১০ সেকেন্ডে স্বয়ংক্রিয় রিফ্রেশ", liveUpdates: "ওয়েবসকেটের মাধ্যমে লাইভ আপডেট",
     // Patient portal
     myAppointments: "আমার অ্যাপয়েন্টমেন্ট", myPrescriptions: "আমার প্রেসক্রিপশন",
     myAppointmentsDesc: "আপনার সকল অ্যাপয়েন্টমেন্ট দেখুন",

@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { eq, and } from "drizzle-orm";
 import { db, queueEntriesTable, doctorsTable } from "@workspace/db";
+import { broadcastQueueUpdate } from "../lib/wsManager";
 
 const router: IRouter = Router();
 
@@ -53,18 +54,18 @@ router.post("/queue/:id/call-next", async (req, res): Promise<void> => {
   const [entry] = await db.select().from(queueEntriesTable).where(eq(queueEntriesTable.id, id));
   if (!entry) { res.status(404).json({ error: "Not found" }); return; }
 
-  // Mark current serving as seen
   await db.update(queueEntriesTable)
     .set({ status: "seen" })
     .where(and(eq(queueEntriesTable.doctorId, entry.doctorId), eq(queueEntriesTable.status, "serving")));
 
-  // Call next waiting
   const waiting = await db.select().from(queueEntriesTable)
     .where(and(eq(queueEntriesTable.doctorId, entry.doctorId), eq(queueEntriesTable.status, "waiting")));
   waiting.sort((a, b) => a.serialNo - b.serialNo);
   const next = waiting[0];
   if (!next) { res.status(404).json({ error: "No waiting patients" }); return; }
   const [updated] = await db.update(queueEntriesTable).set({ status: "serving" }).where(eq(queueEntriesTable.id, next.id)).returning();
+
+  broadcastQueueUpdate(entry.doctorId);
   res.json({ ...updated, createdAt: updated.createdAt.toISOString() });
 });
 
@@ -73,13 +74,13 @@ router.post("/queue/:id/serve", async (req, res): Promise<void> => {
   const [entry] = await db.select().from(queueEntriesTable).where(eq(queueEntriesTable.id, id));
   if (!entry) { res.status(404).json({ error: "Not found" }); return; }
 
-  // Move any current serving back to waiting (not seen, since we're interrupting)
   await db.update(queueEntriesTable)
     .set({ status: "waiting" })
     .where(and(eq(queueEntriesTable.doctorId, entry.doctorId), eq(queueEntriesTable.status, "serving")));
 
-  // Mark selected patient as serving
   const [updated] = await db.update(queueEntriesTable).set({ status: "serving" }).where(eq(queueEntriesTable.id, id)).returning();
+
+  broadcastQueueUpdate(entry.doctorId);
   res.json({ ...updated, createdAt: updated.createdAt.toISOString() });
 });
 
@@ -87,6 +88,8 @@ router.post("/queue/:id/seen", async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id);
   const [updated] = await db.update(queueEntriesTable).set({ status: "seen" }).where(eq(queueEntriesTable.id, id)).returning();
   if (!updated) { res.status(404).json({ error: "Not found" }); return; }
+
+  broadcastQueueUpdate(updated.doctorId);
   res.json({ ...updated, createdAt: updated.createdAt.toISOString() });
 });
 
@@ -94,6 +97,8 @@ router.post("/queue/:id/skip", async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id);
   const [updated] = await db.update(queueEntriesTable).set({ status: "skipped" }).where(eq(queueEntriesTable.id, id)).returning();
   if (!updated) { res.status(404).json({ error: "Not found" }); return; }
+
+  broadcastQueueUpdate(updated.doctorId);
   res.json({ ...updated, createdAt: updated.createdAt.toISOString() });
 });
 
@@ -101,6 +106,8 @@ router.post("/queue/:id/recall", async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id);
   const [updated] = await db.update(queueEntriesTable).set({ status: "waiting" }).where(eq(queueEntriesTable.id, id)).returning();
   if (!updated) { res.status(404).json({ error: "Not found" }); return; }
+
+  broadcastQueueUpdate(updated.doctorId);
   res.json({ ...updated, createdAt: updated.createdAt.toISOString() });
 });
 

@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useGetQueueDisplay } from "@workspace/api-client-react";
 import { Activity, Wifi, Coffee, Clock } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useQueueWebSocket } from "@/hooks/useQueueWebSocket";
 
 export default function QueueDisplayPage() {
   const { t } = useLanguage();
@@ -18,13 +19,11 @@ export default function QueueDisplayPage() {
 
   const { data, refetch } = useGetQueueDisplay(
     { doctorId: doctorId ?? 0 },
-    { query: { queryKey: ["queueDisplay", doctorId], enabled: !!doctorId, refetchInterval: 10000 } }
+    { query: { queryKey: ["queueDisplay", doctorId], enabled: !!doctorId, refetchInterval: 30000 } }
   );
 
-  useEffect(() => {
-    const interval = setInterval(() => refetch(), 10000);
-    return () => clearInterval(interval);
-  }, [refetch]);
+  const handleUpdate = useCallback(() => { void refetch(); }, [refetch]);
+  useQueueWebSocket(doctorId, handleUpdate);
 
   const formatTime = (d: Date) => d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   const formatDate = (d: Date) => d.toLocaleDateString("en-BD", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
@@ -143,7 +142,7 @@ export default function QueueDisplayPage() {
             </div>
             <div className="p-4 border-t border-slate-700 flex items-center justify-center gap-2 text-slate-600 text-xs">
               <Wifi className="h-3.5 w-3.5" />
-              <span>{t("autoRefresh")}</span>
+              <span>{t("liveUpdates")}</span>
             </div>
           </div>
         </div>

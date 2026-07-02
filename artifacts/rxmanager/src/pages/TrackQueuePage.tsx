@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useTrackAppointment } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Phone, Clock, MapPin, Activity, Users, RefreshCw } from "lucide-react";
+import { Phone, Clock, MapPin, Activity, Users, RefreshCw, Zap } from "lucide-react";
+import { useQueueWebSocket } from "@/hooks/useQueueWebSocket";
 
 type TrackItem = {
   id: number;
@@ -23,6 +24,7 @@ export default function TrackQueuePage() {
   const [phone, setPhone] = useState("");
   const [appliedPhone, setAppliedPhone] = useState("");
   const [detail, setDetail] = useState<TrackItem | null>(null);
+  const [wsFlash, setWsFlash] = useState(false);
 
   const { data, isLoading, isFetching, refetch } = useTrackAppointment(
     { phone: appliedPhone },
@@ -30,11 +32,18 @@ export default function TrackQueuePage() {
       query: {
         queryKey: ["track", appliedPhone],
         enabled: !!appliedPhone,
-        // Live queue updates: poll while the tracker is open.
-        refetchInterval: appliedPhone ? 10000 : false,
+        refetchInterval: appliedPhone ? 30000 : false,
       },
     },
   );
+
+  const handleWsUpdate = useCallback(() => {
+    void refetch();
+    setWsFlash(true);
+    setTimeout(() => setWsFlash(false), 800);
+  }, [refetch]);
+
+  useQueueWebSocket(appliedPhone ? 0 : null, handleWsUpdate);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,8 +109,14 @@ export default function TrackQueuePage() {
                 <div className="flex items-center justify-between text-sm text-muted-foreground">
                   <span>{data.appointments.length} appointment(s) found</span>
                   <span className="flex items-center gap-1.5">
-                    <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />
-                    <button type="button" onClick={() => refetch()} className="hover:text-foreground">Live · refresh</button>
+                    {wsFlash ? (
+                      <Zap className="h-3.5 w-3.5 text-primary animate-pulse" />
+                    ) : (
+                      <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />
+                    )}
+                    <button type="button" onClick={() => refetch()} className="hover:text-foreground">
+                      {wsFlash ? "Updated!" : "Live · refresh"}
+                    </button>
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -1,6 +1,8 @@
+import http from "node:http";
 import app from "./app";
 import { logger } from "./lib/logger";
 import { seedDefaultUsers } from "./lib/seed";
+import { handleWsUpgrade } from "./lib/wsManager";
 
 const rawPort = process.env["PORT"];
 
@@ -16,16 +18,18 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-// Start listening immediately so health probes pass during startup.
-// Seed runs in the background — it is non-fatal and idempotent.
-app.listen(port, (err) => {
-  if (err) {
-    logger.error({ err }, "Error listening on port");
-    process.exit(1);
+const server = http.createServer(app);
+
+server.on("upgrade", (req, socket, head) => {
+  if (!handleWsUpgrade(req, socket, head)) {
+    socket.destroy();
   }
+});
+
+server.listen(port, () => {
   logger.info({ port }, "Server listening");
 
-  seedDefaultUsers().catch((err) => {
+  seedDefaultUsers().catch((err: unknown) => {
     logger.warn({ err }, "Background seed failed (non-fatal)");
   });
 });
